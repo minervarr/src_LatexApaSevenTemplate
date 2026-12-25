@@ -38,7 +38,7 @@ provides=('apa7x')
 conflicts=('apa7x')
 
 # APA7X_LOCAL_SRC swaps the GitHub clone for the local checkout: same commits, no download.
-_repo="git+${url}.git"
+_repo="git+https://github.com/minervarr/src_LatexApaSevenTemplate.git"
 [[ -n "${APA7X_LOCAL_SRC:-}" ]] && _repo="git+file://${APA7X_LOCAL_SRC}"
 
 source=("apa7x::${_repo}#branch=main"
