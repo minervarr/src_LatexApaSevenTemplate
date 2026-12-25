@@ -20,7 +20,7 @@ pkgver=0.0.0.r0.g0000000
 pkgrel=1
 pkgdesc='LuaLaTeX class for APA 7th-edition papers (English and Spanish), tagged PDF by default'
 arch=('any')
-url='https://github.com/minervarr/latexApaSevenTemplate'
+url='https://github.com/minervarr/src_LatexApaSevenTemplate'
 license=('AGPL-3.0-or-later')
 
 # Names checked with `pacman -Qo` against the files the class loads:
