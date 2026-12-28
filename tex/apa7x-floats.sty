@@ -19,7 +19,8 @@
 %        content of an appendix; no number/title lines are printed, \ref{label} gives "Appendix B"
 %        (R-APPX-6, see apa7x-appendix.sty)
 %   \apaxheaderrows{n}                          heading rows tagged TH (R-A11Y-5), default 1
-%   \stubhead{text}                             centered stub heading over an l (stub) column, R-TABLE-4
+%   (automatic)                                 every heading row cell centers itself, R-TABLE-4
+%   \stubhead{text}                             no longer needed; kept so older documents compile
 %   \begin{apalongtable}{cols}{title}{label}     longtable; end the head rows with \endhead (R-TABLE-9)
 %   \tablenotemark{a}                            superscript mark for the table body
 %   column types C (centered) and L{width} (flush left, 0.15in hanging indent)
@@ -220,6 +221,27 @@
     { \exp_args:Nx \tagpdfsetup { table/header-rows = { \clist_use:Nn \l__apax_table_header_clist {,} } } }
 }
 
+% --- Automatic heading alignment (R-TABLE-4, manual 7.12: center ALL table headings) -------------------
+% A heading row is every row between \toprule and the first \midrule.  There each cell centers itself
+% whatever its column type: \hfill on both sides beats the \hfil of l, c and r columns (and of
+% \stubhead, still accepted), and paragraph columns (p, m, b, L) use \centering.  Installed inside the
+% float group only, so tabulars outside the APA table environments are not touched.  The tests of the
+% flag are \protected macros: array expands the cell template once, when the table starts (before
+% \toprule), and an unprotected \ifapax@inhead would be decided there.
+\protected\def\apax@headfill{\ifapax@inhead\hfill\fi}
+\protected\def\apax@headcentering{\ifapax@inhead\centering\arraybackslash\fi}
+\cs_new_protected:Npn \__apax_table_autohead: {
+  \global\apax@inheadfalse
+  \cs_set_eq:NN \__apax_orig_column: \insert@column
+  \cs_set_eq:NN \__apax_orig_pcolumn: \insert@pcolumn
+  \cs_set_eq:NN \__apax_orig_toprule: \toprule
+  \cs_set_eq:NN \__apax_orig_midrule: \midrule
+  \def\insert@column{\apax@headfill \__apax_orig_column: \apax@headfill}
+  \def\insert@pcolumn{\apax@headcentering \__apax_orig_pcolumn:}
+  \def\toprule{\noalign{\global\apax@inheadtrue}\__apax_orig_toprule:}
+  \def\midrule{\noalign{\global\apax@inheadfalse}\__apax_orig_midrule:}
+}
+
 % --- Typeset one float (caption, body, notes) -------------------------------------------------------
 \NewDocumentCommand\apax@float@typeset{m m m +m}{%
   \begingroup
@@ -228,7 +250,7 @@
     \dim_set:Nn \l_tmpa_dim {\parindent}\RaggedRight\dim_set:Nn \parindent {\l_tmpa_dim}%
     \apax@notes@reset
     % R-A11Y-5: the heading row(s) of a table are header cells (TH) in the tagged PDF (local to this float)
-    \str_if_eq:nnT {#1} {table} { \__apax_table_header_tag: }
+    \str_if_eq:nnT {#1} {table} { \__apax_table_header_tag: \__apax_table_autohead: }
     % R-A11Y-3 (P6-02.7): a figure with alt text is one Figure element holding Caption and image
     \bool_set:Nn \l__apax_float_figure_bool { \str_if_eq_p:nn {#1} {figure} }
     \bool_set_false:N \l__apax_float_figtag_bool
@@ -304,12 +326,14 @@
     }}
 \AtEndDocument{\apax@flushfloats}
 
+\newif\ifapax@inhead
 % --- Column types and rules ---------------------------------------------------------------------------
 \newcolumntype{C}{>{\centering\arraybackslash}c}
 % \stubhead{text}: centers the stub heading above a flush-left stub column (R-TABLE-4, manual 7.12).
 % In an l cell the template ends with \hfil; a leading \hfil gives equal stretch on both sides.
 \NewDocumentCommand\stubhead{+m}{\hfil #1}
-\newcolumntype{L}[1]{>{\RaggedRight\hangindent=0.15in\hangafter=1\relax}p{#1}}
+% In a heading row an L cell is centered like every heading (no hanging indent there).
+\newcolumntype{L}[1]{>{\ifapax@inhead\else\RaggedRight\hangindent=0.15in\hangafter=1\relax\fi}p{#1}}
 
 % --- Environments --------------------------------------------------------------------------------------
 \NewDocumentEnvironment{apatable}{m m +b}
