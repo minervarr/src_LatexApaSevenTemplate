@@ -2,7 +2,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage[margin=2.2cm]{geometry}\usepackage{enumitem}
 \newcommand{\code}[1]{\texttt{#1}}
-\title{src\_LatexApaSevenTemplate --- essence}\author{Minervarr}\date{2026-12-26}
+\title{src\_LatexApaSevenTemplate --- essence}\author{Minervarr}\date{2026-12-28}
 \begin{document}\maketitle
 \section{What the essential code is}
 The LuaLaTeX class \code{apa7x} for APA 7th edition documents, in English and Spanish: \code{tex/} holds \code{apa7x.cls}, its \code{apa7x-*.sty} modules, the language tables \code{apa7x-lang-*.def} and the Lua checkers \code{apa7x-check*.lua} that the class loads at run time. \code{templates/} holds the starter documents of the product (one folder per document type and language: \code{stu}, \code{man}, \code{jou}, \code{long}, each \code{-en}/\code{-es}, plus the content fragments in \code{templates/types/}). The starters are NOT documentation of this project: they are what a consumer copies and edits, so they stay here. Their own \code{latexmkrc} and \code{README.tex} are part of each starter.
@@ -10,13 +10,14 @@ The LuaLaTeX class \code{apa7x} for APA 7th edition documents, in English and Sp
 \section{What is deliberately outside, and why}
 \begin{itemize}[nosep]
 \item Manuals, specifications, audits, task records, changelog, AI guide: \code{doc\_LatexApaSevenTemplate}.
-\item Tests, golden outputs, build and packaging scripts, the repository-level \code{latexmkrc}, \code{Makefile}, Arch \code{PKGBUILD}, linters, CI: \code{test\_LatexApaSevenTemplate} (the repository-level \code{latexmkrc} only serves to compile \code{examples/} and the tests, so it moved there).
+\item Arch packaging (\code{PKGBUILD}) and its build script: \code{src\_linux\_LatexApaSevenTemplate}.
+\item Tests, golden outputs, the repository-level \code{latexmkrc}, \code{Makefile}, linters, CI and command-line developer tools (\code{new-paper.sh}, \code{apa7x-new-paper}): \code{test\_LatexApaSevenTemplate} (the repository-level \code{latexmkrc} only serves to compile \code{examples/} and the tests, so it moved there).
 \item Build output: no \code{.aux}, \code{.log}, \code{.bbl}, \code{.pdf}, \code{build/} or \code{dist/} is ever committed here (all are in \code{.gitignore}).
 \item No C/C++: there is no \code{CMakeLists.txt} and no clangd configuration is needed. \code{.clangd}, \code{.cache} and \code{compile\_commands.json} are ignored anyway.
 \end{itemize}
 
 \section{What a platform repo must provide}
-None exists and none is planned: the class is identical on every platform. A real public application (for example a graphical paper editor) would own packaging, an installer into \code{TEXMFHOME}, and its icon.
+The class is identical on every platform; a platform repo only delivers it. \code{src\_linux\_LatexApaSevenTemplate} (owner decision, 2026-12-28) builds the Arch package: it installs the tracked files of \code{tex/} into \code{/usr/share/texmf-dist/tex/lualatex/apa7x/} and those of \code{templates/} into \code{/usr/share/apa7x/templates/}, declares the TeX Live dependencies and ships the license. It has no command-line tool: those are developer tools and stay in \code{test\_}. No other platform repo exists.
 
 \section{Bundled libraries}
 None. Runtime dependencies are TeX Live packages (LuaLaTeX, biblatex with biber, and the fonts named in \code{apa7x-fonts.sty}).
